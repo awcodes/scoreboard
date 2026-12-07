@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\SeasonType;
 use App\Livewire\Scoreboard;
 use App\Models\Game;
 use App\Models\SeasonWeek;
@@ -65,6 +66,13 @@ it('supports postseason routes and 404s unknown weeks', function (): void {
     get('/2026/post')->assertOk()->assertSeeText('Postseason');
     get('/2026/9')->assertNotFound();
     get('/2031/1')->assertNotFound();
+});
+
+it('shows the date and bowl name for postseason games', function (): void {
+    $week = SeasonWeek::firstWhere('season_type', SeasonType::Postseason);
+    Game::factory()->create(['season_type' => SeasonType::Postseason, 'week' => $week->week, 'start_at' => '2027-01-01 22:00:00', 'name' => 'Rose Bowl Game']);
+
+    get('/2026/post')->assertSeeText('Fri Jan 1 5:00 PM')->assertSeeText('Rose Bowl Game');
 });
 
 it('filters by status and conference', function (): void {

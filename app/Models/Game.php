@@ -116,6 +116,14 @@ final class Game extends Model
         return $this->formatKickoff($this->original_start_at, false);
     }
 
+    /**
+     * The bowl or playoff game name, shown only for postseason games.
+     */
+    public function eventLabel(): ?string
+    {
+        return $this->season_type === SeasonType::Postseason ? $this->name : null;
+    }
+
     public function networkLabel(): string
     {
         return $this->network ?: 'TV TBD';
@@ -148,7 +156,10 @@ final class Game extends Model
     {
         $start = $at->copy()->setTimezone(config('app.display_timezone'));
 
-        return $start->format('D').' '.($timeTbd ? 'TBD' : $start->format('g:i A'));
+        // Postseason weeks span several weeks of bowls, so the day alone is ambiguous.
+        $day = $this->season_type === SeasonType::Postseason ? $start->format('D M j') : $start->format('D');
+
+        return $day.' '.($timeTbd ? 'TBD' : $start->format('g:i A'));
     }
 
     private function liveLabel(): string

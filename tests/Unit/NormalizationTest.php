@@ -40,6 +40,17 @@ it('lower-cases classifications', function (): void {
     expect(GameData::fromPayload($payload)->home->classification)->toBe('fbs');
 });
 
+it('keeps the event name without its sponsor', function (?string $notes, ?string $name): void {
+    $payload = cfbdFixture('games-week3-fbs')[0];
+    $payload['notes'] = $notes;
+
+    expect(GameData::fromPayload($payload)->name)->toBe($name);
+})->with([
+    'sponsored' => ['CFP Quarterfinal - Rose Bowl Game Presented by Prudential', 'CFP Quarterfinal - Rose Bowl Game'],
+    'unsponsored' => ['Peach Bowl', 'Peach Bowl'],
+    'missing' => [null, null],
+]);
+
 it('rejects games missing required fields', function (): void {
     $payload = cfbdFixture('games-week3-fbs')[0];
     unset($payload['homeId']);

@@ -58,4 +58,8 @@
             </div>
         @endforeach
     </div>
+
+    @if ($event = $game->eventLabel())
+        <p class="text-faint mt-1 truncate text-xs">{{ $event }}</p>
+    @endif
 </article>

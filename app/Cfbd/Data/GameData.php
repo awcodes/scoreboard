@@ -25,6 +25,7 @@ final readonly class GameData
         public bool $neutralSite,
         public bool $conferenceGame,
         public ?string $venue,
+        public ?string $name,
         public GameTeamData $home,
         public GameTeamData $away,
     ) {}
@@ -42,6 +43,7 @@ final readonly class GameData
             neutralSite: (bool) ($payload['neutralSite'] ?? false),
             conferenceGame: (bool) ($payload['conferenceGame'] ?? false),
             venue: self::string($payload, 'venue'),
+            name: self::name($payload),
             home: new GameTeamData(
                 providerId: (int) self::required($payload, 'homeId'),
                 name: (string) self::required($payload, 'homeTeam'),
@@ -62,5 +64,16 @@ final readonly class GameData
     public static function supportsSeasonType(array $payload): bool
     {
         return SeasonType::tryFrom($payload['seasonType'] ?? '') !== null;
+    }
+
+    /**
+     * The event name from `notes`, such as a bowl, without its sponsor
+     * suffix: "Rose Bowl Game Presented by Prudential" becomes "Rose Bowl Game".
+     */
+    private static function name(array $payload): ?string
+    {
+        $notes = self::string($payload, 'notes');
+
+        return $notes === null ? null : (mb_trim((string) preg_replace('/\s+presented by\s.*$/iu', '', $notes)) ?: null);
     }
 }

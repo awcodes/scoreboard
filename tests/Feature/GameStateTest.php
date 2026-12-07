@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\GameStatus;
+use App\Enums\SeasonType;
 use App\Models\Game;
 
 use function Pest\Laravel\travelTo;
@@ -12,6 +13,8 @@ it('labels game states', function (array $attributes, string $label): void {
 })->with([
     'upcoming' => [['start_at' => '2026-09-12 23:30:00'], 'Sat 7:30 PM'],
     'TBD kickoff' => [['start_at' => '2026-09-12 04:00:00', 'start_time_tbd' => true], 'Sat TBD'],
+    'postseason' => [['season_type' => SeasonType::Postseason, 'start_at' => '2027-01-01 22:00:00'], 'Fri Jan 1 5:00 PM'],
+    'postseason TBD' => [['season_type' => SeasonType::Postseason, 'start_at' => '2026-12-19 05:00:00', 'start_time_tbd' => true], 'Sat Dec 19 TBD'],
     'live' => [['status' => GameStatus::InProgress, 'period' => 3, 'clock' => '04:32'], '3rd · 4:32'],
     'long clock format' => [['status' => GameStatus::InProgress, 'period' => 1, 'clock' => '00:12:05'], '1st · 12:05'],
     'halftime' => [['status' => GameStatus::InProgress, 'period' => 2, 'clock' => '00:00'], 'Halftime'],
@@ -29,6 +32,11 @@ it('only shows delays and moves for upcoming games', function (): void {
         ->and(Game::factory()->make($moved)->movedFromLabel())->toBe('Sat 7:30 PM')
         ->and(Game::factory()->final(21, 14)->make($moved)->movedFromLabel())->toBeNull()
         ->and(Game::factory()->make()->movedFromLabel())->toBeNull();
+});
+
+it('only names postseason games', function (): void {
+    expect(Game::factory()->make(['season_type' => SeasonType::Postseason, 'name' => 'Peach Bowl'])->eventLabel())->toBe('Peach Bowl')
+        ->and(Game::factory()->make(['name' => 'Duke’s Mayo Classic'])->eventLabel())->toBeNull();
 });
 
 it('shows TV TBD when no network is known', function (): void {
