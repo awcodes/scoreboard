@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Enums\GameStatus;
+use App\Enums\SeasonType;
 use App\Models\Game;
 use App\Models\SeasonWeek;
 use App\Support\WeekScoreboard;
@@ -38,6 +39,9 @@ final class Scoreboard extends Component
 
     #[Url(except: false)]
     public bool $top25 = false;
+
+    #[Url(except: false)]
+    public bool $playoff = false;
 
     public function mount(?int $season = null, ?string $week = null): void
     {
@@ -82,6 +86,7 @@ final class Scoreboard extends Component
             in_array($this->conference, $this->board->conferences(), true) ? $this->conference : null,
             $this->search,
             $this->top25,
+            $this->playoff && $this->board->hasPlayoffGames(),
         ) ?? collect();
     }
 
@@ -98,11 +103,12 @@ final class Scoreboard extends Component
     }
 
     /**
-     * URL for the given week carrying the active filters.
+     * URL for the given week carrying the active filters. The playoff filter
+     * only exists in the postseason, so it is dropped for regular weeks.
      */
     public function weekUrl(SeasonWeek $week): string
     {
-        return $week->url().$this->queryString();
+        return $week->url().$this->queryString($week->season_type === SeasonType::Postseason ? [] : ['playoff' => '']);
     }
 
     public function filterUrl(string $status): string
@@ -116,6 +122,14 @@ final class Scoreboard extends Component
     public function top25Url(): string
     {
         return ($this->week?->url() ?? url('/')).$this->queryString(['top25' => $this->top25 ? '' : '1']);
+    }
+
+    /**
+     * Current view with the playoff filter flipped, keeping the other filters.
+     */
+    public function playoffUrl(): string
+    {
+        return ($this->week?->url() ?? url('/')).$this->queryString(['playoff' => $this->playoff ? '' : '1']);
     }
 
     /**
@@ -145,7 +159,7 @@ final class Scoreboard extends Component
     private function queryString(array $overrides = []): string
     {
         $query = array_filter(
-            array_merge(['status' => $this->status, 'top25' => $this->top25 ? '1' : '', 'conference' => $this->conference, 'q' => mb_trim($this->search)], $overrides),
+            array_merge(['status' => $this->status, 'top25' => $this->top25 ? '1' : '', 'playoff' => $this->playoff ? '1' : '', 'conference' => $this->conference, 'q' => mb_trim($this->search)], $overrides),
             fn ($value, $key): bool => $value !== '' && ($key !== 'status' || $value !== 'all'),
             ARRAY_FILTER_USE_BOTH,
         );

@@ -46,10 +46,31 @@ it('keeps the event name without its sponsor', function (?string $notes, ?string
 
     expect(GameData::fromPayload($payload)->name)->toBe($name);
 })->with([
-    'sponsored' => ['CFP Quarterfinal - Rose Bowl Game Presented by Prudential', 'CFP Quarterfinal - Rose Bowl Game'],
+    'sponsored' => ['College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential', 'College Football Playoff Quarterfinal at the Rose Bowl'],
     'unsponsored' => ['Peach Bowl', 'Peach Bowl'],
     'missing' => [null, null],
 ]);
+
+it('flags College Football Playoff games from a real postseason', function (): void {
+    $games = collect(json_decode(file_get_contents(__DIR__.'/../Fixtures/cfbd/real/games-fbs-postseason-2025.json'), true))
+        ->map(fn (array $payload): GameData => GameData::fromPayload($payload));
+
+    $playoff = $games->where('playoff', true);
+
+    expect($games)->toHaveCount(46)
+        ->and($playoff)->toHaveCount(11)
+        ->and($playoff->pluck('name')->countBy()->all())->toBe([
+            'College Football Playoff First Round Game' => 4,
+            'College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic' => 1,
+            'College Football Playoff Quarterfinal at the Capital One Orange Bowl' => 1,
+            'College Football Playoff Quarterfinal at the Rose Bowl' => 1,
+            'College Football Playoff Quarterfinal at the Allstate Sugar Bowl' => 1,
+            'College Football Playoff Semifinal at the Vrbo Fiesta Bowl' => 1,
+            'College Football Playoff Semifinal at the Chick-fil-A Peach Bowl' => 1,
+            'College Football Playoff National Championship' => 1,
+        ])
+        ->and($games->firstWhere('name', 'Cheez-It Citrus Bowl')->playoff)->toBeFalse();
+});
 
 it('rejects games missing required fields', function (): void {
     $payload = cfbdFixture('games-week3-fbs')[0];

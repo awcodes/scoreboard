@@ -26,6 +26,7 @@ final readonly class GameData
         public bool $conferenceGame,
         public ?string $venue,
         public ?string $name,
+        public bool $playoff,
         public GameTeamData $home,
         public GameTeamData $away,
     ) {}
@@ -44,6 +45,7 @@ final readonly class GameData
             conferenceGame: (bool) ($payload['conferenceGame'] ?? false),
             venue: self::string($payload, 'venue'),
             name: self::name($payload),
+            playoff: self::isPlayoff($payload),
             home: new GameTeamData(
                 providerId: (int) self::required($payload, 'homeId'),
                 name: (string) self::required($payload, 'homeTeam'),
@@ -75,5 +77,15 @@ final readonly class GameData
         $notes = self::string($payload, 'notes');
 
         return $notes === null ? null : (mb_trim((string) preg_replace('/\s+presented by\s.*$/iu', '', $notes)) ?: null);
+    }
+
+    /**
+     * CFBD has no playoff flag, but every CFP game's `notes` starts with
+     * "College Football Playoff": first round, quarterfinals and semifinals
+     * at their bowls, and the national championship.
+     */
+    private static function isPlayoff(array $payload): bool
+    {
+        return str_starts_with(mb_strtolower((string) self::string($payload, 'notes')), 'college football playoff');
     }
 }

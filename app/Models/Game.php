@@ -23,6 +23,12 @@ final class Game extends Model
      */
     public const int DELAYED_AFTER_MINUTES = 15;
 
+    /**
+     * Games in a 12-team College Football Playoff: 4 first-round games,
+     * 4 quarterfinals, 2 semifinals and the national championship.
+     */
+    public const int PLAYOFF_GAMES = 11;
+
     protected $guarded = [];
 
     /**
@@ -145,6 +151,7 @@ final class Game extends Model
             'start_time_tbd' => 'boolean',
             'original_start_at' => 'datetime',
             'start_delayed' => 'boolean',
+            'playoff' => 'boolean',
             'neutral_site' => 'boolean',
             'conference_game' => 'boolean',
             'completed_at' => 'datetime',

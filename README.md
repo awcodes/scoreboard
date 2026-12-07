@@ -69,7 +69,7 @@ These are rough figures. Check actual usage with `php artisan cfbd:spike`, which
 - `/`: the current week
 - `/2026/3`: regular-season week 3
 - `/2026/post`: the postseason
-- Filters and team search are query strings (`?status=live&top25=1&conference=SEC&q=georgia`), so every view can be shared and works without JavaScript.
+- Filters and team search are query strings (`?status=live&top25=1&conference=SEC&q=georgia`), so every view can be shared and works without JavaScript. The postseason also offers `?playoff=1`, which narrows the week to College Football Playoff games (CFBD's `notes` starting with "College Football Playoff").
 
 ## Tests and code quality
 

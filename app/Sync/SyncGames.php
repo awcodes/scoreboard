@@ -93,6 +93,7 @@ final readonly class SyncGames
             'start_time_tbd' => $data->startTimeTbd,
             'venue' => $data->venue,
             'name' => $data->name,
+            'playoff' => $data->playoff,
             'neutral_site' => $data->neutralSite,
             'conference_game' => $data->conferenceGame,
         ]);

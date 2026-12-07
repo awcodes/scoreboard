@@ -75,6 +75,36 @@ it('shows the date and bowl name for postseason games', function (): void {
     get('/2026/post')->assertSeeText('Fri Jan 1 5:00 PM')->assertSeeText('Rose Bowl Game');
 });
 
+it('narrows the postseason to playoff games when Playoff is on', function (): void {
+    $week = SeasonWeek::firstWhere('season_type', SeasonType::Postseason);
+    $postseason = ['season_type' => SeasonType::Postseason, 'week' => $week->week];
+    Game::factory()->create([...$postseason, 'name' => 'College Football Playoff Quarterfinal at the Rose Bowl', 'playoff' => true]);
+    Game::factory()->final(31, 17)->create([...$postseason, 'name' => 'Cheez-It Citrus Bowl']);
+
+    Livewire::test(Scoreboard::class, ['season' => 2026, 'week' => 'post'])
+        ->assertSeeText('Cheez-It Citrus Bowl')
+        ->toggle('playoff')
+        ->assertSeeText('Rose Bowl')
+        ->assertDontSeeText('Cheez-It Citrus Bowl')
+        ->assertSeeText('1 final · 1 upcoming')
+        ->assertSeeText('Later rounds appear once their matchups are set.');
+
+    get('/2026/post?playoff=1')
+        ->assertDontSeeText('Cheez-It Citrus Bowl')
+        ->assertSee('aria-pressed="true"', false)
+        ->assertSee('href="'.url('/2026/4').'"', false);
+
+    // Only shown with the filter on, and only until the bracket is complete.
+    get('/2026/post')->assertDontSeeText('Later rounds appear');
+    Game::factory()->count(Game::PLAYOFF_GAMES - 1)->create([...$postseason, 'playoff' => true]);
+    get('/2026/post?playoff=1')->assertDontSeeText('Later rounds appear');
+
+    // Regular weeks have no playoff games, so there is no toggle and the filter is ignored.
+    get('/2026/3?playoff=1')
+        ->assertDontSeeText('Playoff')
+        ->assertSeeText('Georgia Southern');
+});
+
 it('filters by status and conference', function (): void {
     Livewire::test(Scoreboard::class, ['season' => 2026, 'week' => '3'])
         ->set('status', 'live')

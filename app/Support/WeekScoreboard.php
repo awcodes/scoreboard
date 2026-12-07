@@ -94,18 +94,34 @@ final class WeekScoreboard
             ->filter()->unique()->sort()->values()->all();
     }
 
+    public function hasPlayoffGames(): bool
+    {
+        return $this->games->contains('playoff', true);
+    }
+
+    /**
+     * CFBD only lists a playoff game once both teams are set, so later
+     * rounds are missing until earlier ones are decided.
+     */
+    public function awaitingPlayoffGames(): bool
+    {
+        return $this->hasPlayoffGames() && $this->games->where('playoff', true)->count() < Game::PLAYOFF_GAMES;
+    }
+
     /**
      * Filtering narrows the view only; the underlying week and its order are
-     * unchanged. `$rankedOnly` keeps games with a team ranked this week.
+     * unchanged. `$rankedOnly` keeps games with a team ranked this week, and
+     * `$playoffOnly` keeps College Football Playoff games.
      *
      * @return Collection<int, Game>
      */
-    public function filtered(?GameStatus $status = null, ?string $conference = null, ?string $search = null, bool $rankedOnly = false): Collection
+    public function filtered(?GameStatus $status = null, ?string $conference = null, ?string $search = null, bool $rankedOnly = false, bool $playoffOnly = false): Collection
     {
         $search = $this->normalize((string) $search);
 
         return $this->games
             ->when($status, fn (Collection $games) => $games->where('status', $status))
+            ->when($playoffOnly, fn (Collection $games) => $games->where('playoff', true))
             ->when($rankedOnly, fn (Collection $games) => $games->filter(
                 fn (Game $g): bool => $this->rank($g->home_team_id) !== null || $this->rank($g->away_team_id) !== null
             ))

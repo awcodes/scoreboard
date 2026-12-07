@@ -68,21 +68,21 @@
                 class="border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t py-2"
                 wire:submit.prevent
             >
-                <nav aria-label="Filter by status" class="-ml-2 flex">
+                <nav aria-label="Filter by status" class="-ml-1 flex min-[360px]:-ml-2">
                     @foreach ($filters as $value => $name)
                         <a
                             href="{{ $this->filterUrl($value) }}"
                             wire:click.prevent="$set('status', '{{ $value }}')"
                             @if ($status === $value || ($value === 'all' && ! array_key_exists($status, $filters))) aria-current="true" @endif
                             @class([
-                                'rounded px-2 py-1.5 text-sm',
+                                'rounded px-1 py-1.5 text-sm min-[360px]:px-2',
                                 'font-semibold text-fg underline decoration-2 underline-offset-[6px]' => $status === $value,
                                 'text-muted hover:text-fg' => $status !== $value,
                             ])
                         >{{ $name }}</a>
                     @endforeach
 
-                    <span class="border-line mx-1 my-2 border-l" aria-hidden="true"></span>
+                    <span class="border-line mx-0.5 my-2 border-l min-[360px]:mx-1" aria-hidden="true"></span>
 
                     <a
                         href="{{ $this->top25Url() }}"
@@ -90,11 +90,25 @@
                         aria-pressed="{{ $top25 ? 'true' : 'false' }}"
                         role="button"
                         @class([
-                            'rounded px-2 py-1.5 text-sm whitespace-nowrap',
+                            'rounded px-1 py-1.5 text-sm min-[360px]:px-2 whitespace-nowrap',
                             'font-semibold text-fg underline decoration-2 underline-offset-[6px]' => $top25,
                             'text-muted hover:text-fg' => ! $top25,
                         ])
                     >Top 25</a>
+
+                    @if ($board->hasPlayoffGames())
+                        <a
+                            href="{{ $this->playoffUrl() }}"
+                            wire:click.prevent="$toggle('playoff')"
+                            aria-pressed="{{ $playoff ? 'true' : 'false' }}"
+                            role="button"
+                            @class([
+                                'rounded px-1 py-1.5 text-sm min-[360px]:px-2 whitespace-nowrap',
+                                'font-semibold text-fg underline decoration-2 underline-offset-[6px]' => $playoff,
+                                'text-muted hover:text-fg' => ! $playoff,
+                            ])
+                        >Playoffs</a>
+                    @endif
                 </nav>
 
                 @if ($status !== 'all')
@@ -103,6 +117,10 @@
 
                 @if ($top25)
                     <input type="hidden" name="top25" value="1" />
+                @endif
+
+                @if ($playoff && $board->hasPlayoffGames())
+                    <input type="hidden" name="playoff" value="1" />
                 @endif
 
                 <div class="flex w-full items-center gap-2 sm:w-auto">
@@ -170,6 +188,12 @@
                         <x-game :$game :$board />
                     @endforeach
                 </div>
+            @endif
+
+            @if ($playoff && $board->awaitingPlayoffGames())
+                <p class="border-line text-faint border-t py-3 text-center text-xs">
+                    Later rounds appear once their matchups are set.
+                </p>
             @endif
         @endif
     </main>
