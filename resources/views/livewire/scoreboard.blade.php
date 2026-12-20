@@ -5,7 +5,7 @@
 @endphp
 
 <div @if ($this->polling) wire:poll.60s @endif>
-    <header class="border-line bg-page/95 sticky top-0 z-10 border-b pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header class="sticky top-0 z-10 border-b border-line bg-page/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <nav
             aria-label="Weeks"
             class="mx-auto grid h-12 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 text-sm"
@@ -15,7 +15,7 @@
                     <a
                         href="{{ $this->weekUrl($prev) }}"
                         wire:navigate
-                        class="text-muted hover:text-fg -mx-2 px-2 py-2 whitespace-nowrap"
+                        class="-mx-2 px-2 py-2 whitespace-nowrap text-muted hover:text-fg"
                         rel="prev"
                     >
                         <span aria-hidden="true">‹</span>
@@ -35,7 +35,7 @@
                     <a
                         href="{{ $this->weekUrl($next) }}"
                         wire:navigate
-                        class="text-muted hover:text-fg -mx-2 px-2 py-2 whitespace-nowrap"
+                        class="-mx-2 px-2 py-2 whitespace-nowrap text-muted hover:text-fg"
                         rel="next"
                     >
                         <span class="hidden min-[400px]:inline">{{ $next->label() }}</span>
@@ -52,20 +52,20 @@
 
     <main class="mx-auto max-w-6xl px-4 pb-16">
         @if (! $week)
-            <p class="text-muted py-16 text-center">
+            <p class="py-16 text-center text-muted">
                 No schedule has been synced yet. Run <code class="text-fg">php artisan cfbd:sync</code>.
             </p>
         @else
             <div class="py-3 text-center">
-                <p class="text-muted text-sm">{{ $week->dateRange() }}</p>
+                <p class="text-sm text-muted">{{ $week->dateRange() }}</p>
 
-                <p class="text-faint mt-0.5 text-xs" aria-live="polite">{{ $board->summary() }}</p>
+                <p class="mt-0.5 text-xs text-faint" aria-live="polite">{{ $board->summary() }}</p>
             </div>
 
             <form
                 method="get"
                 action="{{ $week->url() }}"
-                class="border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t py-2"
+                class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line py-2"
                 wire:submit.prevent
             >
                 <nav aria-label="Filter by status" class="-ml-1 flex min-[360px]:-ml-2">
@@ -82,7 +82,7 @@
                         >{{ $name }}</a>
                     @endforeach
 
-                    <span class="border-line mx-0.5 my-2 border-l min-[360px]:mx-1" aria-hidden="true"></span>
+                    <span class="mx-0.5 my-2 border-l border-line min-[360px]:mx-1" aria-hidden="true"></span>
 
                     <a
                         href="{{ $this->top25Url() }}"
@@ -134,14 +134,14 @@
                             placeholder="Search teams"
                             autocomplete="off"
                             wire:model.live.debounce.250ms="search"
-                            class="border-line bg-control text-fg placeholder:text-faint w-full rounded border py-1.5 pr-8 pl-2 text-sm"
+                            class="w-full rounded border border-line bg-control py-1.5 pr-8 pl-2 text-sm text-fg placeholder:text-faint"
                         />
 
                         @if ($search !== '')
                             <a
                                 href="{{ $this->clearSearchUrl() }}"
                                 wire:click.prevent="$set('search', '')"
-                                class="text-faint hover:text-fg absolute inset-y-0 right-0 flex w-8 items-center justify-center rounded"
+                                class="absolute inset-y-0 right-0 flex w-8 items-center justify-center rounded text-faint hover:text-fg"
                                 aria-label="Clear search"
                             >
                                 <svg
@@ -164,7 +164,7 @@
                         id="conference"
                         name="conference"
                         wire:model.live="conference"
-                        class="border-line bg-control text-fg max-w-44 shrink-0 rounded border px-2 py-1.5 text-sm sm:max-w-52"
+                        class="max-w-44 shrink-0 rounded border border-line bg-control px-2 py-1.5 text-sm text-fg sm:max-w-52"
                     >
                         <option value="">All conferences</option>
                         @foreach ($board->conferences() as $name)
@@ -172,14 +172,14 @@
                         @endforeach
                     </select>
                     <noscript
-                        ><button type="submit" class="border-line rounded border px-2 py-1.5 text-sm">
+                        ><button type="submit" class="rounded border border-line px-2 py-1.5 text-sm">
                             Apply
                         </button></noscript>
                 </div>
             </form>
 
             @if ($this->games->isEmpty())
-                <p class="border-line text-muted border-t py-12 text-center text-sm">
+                <p class="border-t border-line py-12 text-center text-sm text-muted">
                     {{ $board->games->isEmpty() ? 'No FBS games this week.' : 'No games match these filters.' }}
                 </p>
             @else
@@ -191,7 +191,7 @@
             @endif
 
             @if ($playoff && $board->awaitingPlayoffGames())
-                <p class="border-line text-faint border-t py-3 text-center text-xs">
+                <p class="border-t border-line py-3 text-center text-xs text-faint">
                     Later rounds appear once their matchups are set.
                 </p>
             @endif

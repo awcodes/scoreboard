@@ -21,7 +21,6 @@ try {
             codeQuality: true,
             typeDeclarations: true,
             privatization: true,
-            earlyReturn: true,
         )
         ->withSets([
             PestSetList::CODING_STYLE,
