@@ -24,10 +24,10 @@
     aria-label="{{ $label }}"
     wire:key="game-{{ $game->id }}"
 >
-    <div class="text-muted flex items-baseline justify-between gap-3 text-[11px] font-semibold tracking-wide uppercase">
+    <div class="flex items-baseline justify-between gap-3 text-[11px] font-semibold tracking-wide text-muted uppercase">
         <span @class(['flex items-center gap-1.5', 'text-live' => $live])>
             @if ($live)
-                <span class="bg-live size-1.5 translate-y-[-1px] rounded-full" aria-hidden="true"></span>
+                <span class="size-1.5 translate-y-[-1px] rounded-full bg-live" aria-hidden="true"></span>
                 <span class="sr-only">Live:</span>
             @endif
             {{ $game->stateLabel() }}
@@ -46,10 +46,10 @@
                 <p @class(['flex min-w-0 flex-1 items-baseline gap-1', 'text-muted' => $side['lost']])>
                     <span class="truncate font-medium">{{ $side['team']->name }}</span>
                     @if ($side['record'])
-                        <span class="text-faint shrink-0 text-sm">({{ $side['record'] }})</span>
+                        <span class="shrink-0 text-sm text-faint">({{ $side['record'] }})</span>
                     @endif
                     @if ($side['rank'])
-                        <span class="text-rank shrink-0 text-sm font-semibold"><span class="sr-only">Rank </span>#{{ $side['rank'] }}</span>
+                        <span class="shrink-0 text-sm font-semibold text-rank"><span class="sr-only">Rank </span>#{{ $side['rank'] }}</span>
                     @endif
                 </p>
                 @if ($showScore)
@@ -60,6 +60,6 @@
     </div>
 
     @if ($event = $game->eventLabel())
-        <p class="text-faint mt-1 truncate text-xs">{{ $event }}</p>
+        <p class="mt-1 truncate text-xs text-faint">{{ $event }}</p>
     @endif
 </article>
